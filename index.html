@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Kasir dengan Edit & Delete</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+        color: #333;
+    }
+    .container {
+        max-width: 650px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+    }
+    label {
+        font-weight: bold;
+    }
+    input {
+        padding: 8px;
+        margin: 5px 0;
+        width: 100%;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+    button {
+        padding: 8px 12px;
+        margin: 5px 3px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+    }
+    .tambah { background: #28a745; }
+    .tambah:hover { background: #218838; }
+    .reset { background: #dc3545; }
+    .reset:hover { background: #c82333; }
+    .edit { background: #ffc107; color: black; }
+    .edit:hover { background: #e0a800; }
+    .hapus { background: #dc3545; }
+    .hapus:hover { background: #c82333; }
+    .update { background: #17a2b8; }
+    .update:hover { background: #138496; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    table, th, td {
+        border: 1px solid #ddd;
+    }
+    th, td {
+        padding: 8px;
+        text-align: center;
+    }
+    .total {
+        margin-top: 15px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<h1>Aplikasi Kasir</h1>
+<div class="container">
+    <label>Nama Barang:</label>
+    <input type="text" id="nama" placeholder="Masukkan nama barang">
+
+    <label>Harga Barang:</label>
+    <input type="number" id="harga" placeholder="Masukkan harga barang">
+
+    <button class="tambah" onclick="tambahBarang()">Tambah Barang</button>
+    <button class="update" id="btnUpdate" style="display:none;" onclick="updateBarang()">Update Barang</button>
+    <button class="reset" onclick="resetKeranjang()">Reset Keranjang</button>
+
+    <table id="tabelBarang">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama Barang</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Data barang akan muncul di sini -->
+        </tbody>
+    </table>
+
+    <div class="total">Total: Rp <span id="total">0</span></div>
+</div>
+
+<script>
+    let total = 0;
+    let nomor = 1;
+    let barangList = [];
+    let editIndex = -1;
+
+    function renderTabel() {
+        let tbody = document.getElementById("tabelBarang").getElementsByTagName("tbody")[0];
+        tbody.innerHTML = "";
+        total = 0;
+
+        barangList.forEach((barang, index) => {
+            let row = tbody.insertRow();
+            row.insertCell(0).innerHTML = index + 1;
+            row.insertCell(1).innerHTML = barang.nama;
+            row.insertCell(2).innerHTML = "Rp " + barang.harga.toLocaleString();
+
+            let aksiCell = row.insertCell(3);
+            aksiCell.innerHTML = `
+                <button class="edit" onclick="editBarang(${index})">Edit</button>
+                <button class="hapus" onclick="hapusBarang(${index})">Hapus</button>
+            `;
+
+            total += barang.harga;
+        });
+
+        document.getElementById("total").innerText = total.toLocaleString();
+    }
+
+    function tambahBarang() {
+        let namaBarang = document.getElementById("nama").value;
+        let hargaBarang = parseInt(document.getElementById("harga").value);
+
+        if (namaBarang === "" || isNaN(hargaBarang)) {
+            alert("Mohon isi nama dan harga barang dengan benar!");
+            return;
+        }
+
+        barangList.push({ nama: namaBarang, harga: hargaBarang });
+        document.getElementById("nama").value = "";
+        document.getElementById("harga").value = "";
+
+        renderTabel();
+    }
+
+    function editBarang(index) {
+        document.getElementById("nama").value = barangList[index].nama;
+        document.getElementById("harga").value = barangList[index].harga;
+        editIndex = index;
+
+        document.querySelector(".tambah").style.display = "none";
+        document.getElementById("btnUpdate").style.display = "inline-block";
+    }
+
+    function updateBarang() {
+        let namaBarang = document.getElementById("nama").value;
+        let hargaBarang = parseInt(document.getElementById("harga").value);
+
+        if (namaBarang === "" || isNaN(hargaBarang)) {
+            alert("Mohon isi nama dan harga barang dengan benar!");
+            return;
+        }
+
+        barangList[editIndex] = { nama: namaBarang, harga: hargaBarang };
+        document.getElementById("nama").value = "";
+        document.getElementById("harga").value = "";
+        editIndex = -1;
+
+        document.querySelector(".tambah").style.display = "inline-block";
+        document.getElementById("btnUpdate").style.display = "none";
+
+        renderTabel();
+    }
+
+    function hapusBarang(index) {
+        if (confirm("Yakin ingin menghapus barang ini?")) {
+            barangList.splice(index, 1);
+            renderTabel();
+        }
+    }
+
+    function resetKeranjang() {
+        barangList = [];
+        renderTabel();
+    }
+</script>
+
+</body>
+</html>
